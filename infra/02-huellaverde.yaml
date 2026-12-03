@@ -220,7 +220,6 @@ Resources:
     Properties:
       DBInstanceIdentifier: huellaverde-db
       Engine: postgres
-      EngineVersion: "16"
       DBInstanceClass: db.t3.micro
       AllocatedStorage: "20"
       StorageType: gp3
@@ -258,6 +257,7 @@ Resources:
   MediaBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
       BucketName: !Sub "huellaverde-media-${AWS::AccountId}"
       VersioningConfiguration: { Status: Enabled }
