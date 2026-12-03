@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Verificar certificado{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card form-card">
+    <h1>Verificar un certificado</h1>
+    <p class="muted">Ingresa el código que aparece en el certificado (por ejemplo <code>HV-ABCD-EFGH-JKLM</code>) o escanea su QR.</p>
+    <form method="get" action="{% url 'activities:verify' %}" class="actions">
+      <input class="input" style="flex:1" name="codigo" value="{{ code|default:'' }}" placeholder="HV-XXXX-XXXX-XXXX" required>
+      <button class="btn">Verificar</button>
+    </form>
+    {% if searched %}
+      {% if ok %}
+        <div class="card cert-ok mt">
+          <h2>✅ Certificado válido</h2>
+          <p><strong>{{ cert.enrollment.volunteer.get_full_name }}</strong>{% if cert.enrollment.volunteer.organization %} · {{ cert.enrollment.volunteer.organization }}{% endif %}</p>
+          <p>Completó <strong>{{ cert.hours }} horas</strong> en «{{ cert.enrollment.activity.title }}»<br>
+            <span class="meta">{{ cert.enrollment.activity.starts_at|date:"d/m/Y" }} · validado por {{ cert.enrollment.activity.organization.name }}</span></p>
+          <p class="small muted">Código {{ cert.code }} · emitido el {{ cert.issued_at|date:"d/m/Y H:i" }} · firma digital HMAC-SHA256 correcta</p>
+        </div>
+      {% else %}
+        <div class="card cert-bad mt">
+          <h2>❌ Certificado no válido</h2>
+          <p>El código <code>{{ code }}</code> no existe, fue alterado o fue revocado. No lo aceptes como comprobante.</p>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
