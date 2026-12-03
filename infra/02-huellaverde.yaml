@@ -202,7 +202,7 @@ Resources:
       Name: huellaverde/demo
       Description: Contrasena de las cuentas de demostracion (admin, ong.marlimpio, coord.ujmd, est.ana...)
       GenerateSecretString:
-        SecretStringTemplate: '{"usuarios": "admin, ong.marlimpio, ong.redverde, coord.ujmd, coord.itdo, est.ana, est.carlos"}'
+        SecretStringTemplate: '{"usuarios": "admin, ong.marlimpio, ong.redverde, coord.udss, coord.itdo, est.ana, est.carlos"}'
         GenerateStringKey: password
         PasswordLength: 14
         ExcludePunctuation: true
