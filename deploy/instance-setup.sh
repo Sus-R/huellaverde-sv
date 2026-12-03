@@ -14,7 +14,9 @@ python3.11 -m venv $VENV
 $VENV/bin/pip install --upgrade pip wheel
 $VENV/bin/pip install -r $SRC/app/requirements.txt
 
-# 2. Archivos estáticos (WhiteNoise los sirve con hash en el nombre; CloudFront los cachea)
+# 2. Archivos estáticos: la CDN (jsDelivr) apunta al commit exacto que se desplegó
+COMMIT=$(git -C $SRC rev-parse HEAD)
+sed -i "s/{COMMIT}/$COMMIT/" /etc/huellaverde.env
 set +x  # no imprimir secretos en el log
 set -a; source /etc/huellaverde.env; set +a
 set -x
