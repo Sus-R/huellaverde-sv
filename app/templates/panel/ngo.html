@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Panel de la ONG{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <div class="actions" style="justify-content:space-between">
+    <div><h1>{{ org.name }}</h1>
+      <p class="meta">{% if org.verified %}✔️ Organización verificada{% else %}⏳ Pendiente de verificación por el administrador{% endif %}</p></div>
+    {% if org.verified %}<a class="btn" href="{% url 'activities:create' %}">+ Publicar actividad</a>{% endif %}
+  </div>
+  <div class="table-wrap mt"><table>
+    <tr><th>Actividad</th><th>Fecha</th><th>Inscritos</th><th>Asistieron</th><th>Validados</th><th>Estado</th><th></th></tr>
+    {% for a in activities %}
+    <tr>
+      <td>{{ a.icon }} {{ a.title }}</td>
+      <td>{{ a.starts_at|date:"d/m/Y H:i" }}</td>
+      <td>{{ a.n }}/{{ a.capacity }}</td><td>{{ a.attended }}</td><td>{{ a.validated_n }}</td>
+      <td><span class="tag {% if a.status != 'PUBLISHED' %}tag-muted{% endif %}">{{ a.get_status_display }}</span></td>
+      <td><a class="btn btn-sm" href="{% url 'activities:manage' a.pk %}">Administrar</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="7" class="muted">Todavía no hay actividades.</td></tr>{% endfor %}
+  </table></div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Mi panel{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <h1>Hola, {{ user.first_name|default:user.username }} 👋</h1>
+  <div class="card mt">
+    <div class="actions" style="justify-content:space-between">
+      <div><div class="stat" style="border:0;padding:0"><div class="n">{{ total }} h</div><div class="l">horas sociales validadas de {{ required }} requeridas{% if user.organization %} por {{ user.organization }}{% endif %}</div></div></div>
+      <a class="btn" href="{% url 'activities:list' %}">Buscar actividades</a>
+    </div>
+    <div class="progress mt"><div style="width:{{ progress }}%"></div></div>
+    <p class="small muted">{{ progress }}% completado</p>
+  </div>
+  <h2 class="mt">Mis actividades</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Actividad</th><th>Fecha</th><th>Asistencia</th><th>Horas</th><th>Certificado</th></tr>
+    {% for e in enrollments %}
+    <tr>
+      <td><a href="{{ e.activity.get_absolute_url }}">{{ e.activity.icon }} {{ e.activity.title }}</a><br><span class="small muted">{{ e.activity.organization }}</span></td>
+      <td>{{ e.activity.starts_at|date:"d/m/Y H:i" }}</td>
+      <td>{% if e.check_out_at %}<span class="tag">Entrada y salida</span>{% elif e.check_in_at %}<span class="tag tag-sea">Entrada</span>{% elif e.activity.is_upcoming %}<span class="tag tag-muted">Pendiente</span>{% else %}<span class="tag tag-danger">No asistió</span>{% endif %}</td>
+      <td>{% if e.validated %}<strong>{{ e.hours_awarded }}</strong>{% elif e.check_in_at %}<span class="muted">por validar</span>{% else %}—{% endif %}</td>
+      <td>{% if e.validated %}<a class="btn btn-sm btn-light" href="{% url 'activities:certificate' e.pk %}" target="_blank">📄 PDF</a>{% else %}—{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5" class="muted">Aún no te has inscrito. <a href="{% url 'activities:list' %}">Busca tu primera jornada</a>.</td></tr>{% endfor %}
+  </table></div>
+</div></section>
+{% endblock %}

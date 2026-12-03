@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ s.get_full_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <a href="{% url 'activities:coordinator_panel' %}">← Estudiantes</a>
+  <h1 class="mt">{{ s.get_full_name }}</h1>
+  <p class="meta">Carnet {{ s.student_id }} · {{ s.email }} · <strong>{{ total }} horas validadas</strong></p>
+  <div class="table-wrap"><table>
+    <tr><th>Actividad</th><th>ONG</th><th>Fecha</th><th>Entrada / salida</th><th>Horas</th><th>Certificado</th></tr>
+    {% for e in enrollments %}
+    <tr>
+      <td>{{ e.activity.title }}</td><td>{{ e.activity.organization }}</td><td>{{ e.activity.starts_at|date:"d/m/Y" }}</td>
+      <td>{{ e.check_in_at|time:"H:i" }} – {{ e.check_out_at|time:"H:i"|default:"?" }}{% if e.manual_checkin %} <span class="tag tag-warn">manual</span>{% endif %}</td>
+      <td>{{ e.hours_awarded }}</td>
+      <td>{% if e.certificate %}<a href="{% url 'activities:verify_code' e.certificate.code %}">{{ e.certificate.code }}</a>{% else %}<a href="{% url 'activities:certificate' e.pk %}">Emitir</a>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="6" class="muted">Sin horas validadas.</td></tr>{% endfor %}
+  </table></div>
+</div></section>
+{% endblock %}

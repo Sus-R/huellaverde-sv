@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}Administración{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <div class="actions" style="justify-content:space-between"><h1>Administración de la plataforma</h1><a class="btn btn-light" href="/admin/">Admin de Django</a></div>
+  <div class="grid g4 mt">
+    <div class="stat"><div class="n">{{ counts.users }}</div><div class="l">usuarios</div></div>
+    <div class="stat"><div class="n">{{ counts.volunteers }}</div><div class="l">voluntarios</div></div>
+    <div class="stat"><div class="n">{{ counts.certificates }}</div><div class="l">certificados emitidos</div></div>
+    <div class="stat"><div class="n">{{ impact.waste_kg|floatformat:0|intcomma }}</div><div class="l">kg recolectados</div></div>
+  </div>
+  <h2 class="mt">Organizaciones pendientes de verificación</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Organización</th><th>Tipo</th><th>Descripción</th><th>Contacto</th><th></th></tr>
+    {% for o in pending %}
+    <tr><td>{{ o.name }}</td><td>{{ o.get_kind_display }}</td><td class="small">{{ o.description|truncatechars:120 }}</td><td class="small">{{ o.contact_email }}<br>{{ o.website }}</td>
+      <td><form method="post">{% csrf_token %}<input type="hidden" name="org" value="{{ o.pk }}"><button class="btn btn-sm" name="action" value="verify">Verificar</button></form></td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">No hay solicitudes pendientes.</td></tr>{% endfor %}
+  </table></div>
+  <h2 class="mt">Organizaciones verificadas</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Organización</th><th>Tipo</th><th>Usuarios</th><th></th></tr>
+    {% for o in orgs %}<tr><td>{{ o.name }}</td><td>{{ o.get_kind_display }}</td><td>{{ o.n }}</td>
+      <td><form method="post">{% csrf_token %}<input type="hidden" name="org" value="{{ o.pk }}"><button class="linklike small" name="action" value="unverify">Quitar verificación</button></form></td></tr>{% endfor %}
+  </table></div>
+  <h2 class="mt">Moderación de actividades recientes</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Actividad</th><th>ONG</th><th>Fecha</th><th>Estado</th><th></th></tr>
+    {% for a in activities %}<tr><td><a href="{{ a.get_absolute_url }}">{{ a.title }}</a></td><td>{{ a.organization }}</td><td>{{ a.starts_at|date:"d/m/Y" }}</td><td>{{ a.get_status_display }}</td>
+      <td>{% if a.status == "PUBLISHED" %}<form method="post">{% csrf_token %}<input type="hidden" name="activity" value="{{ a.pk }}"><button class="linklike small" name="action" value="hide">Ocultar</button></form>{% endif %}</td></tr>{% endfor %}
+  </table></div>
+</div></section>
+{% endblock %}
