@@ -12,12 +12,12 @@ La asistencia se registra con un **QR rotativo + geolocalización**, la ONG vali
 
 ```
 Usuario ──HTTPS──► Route 53 ──► CloudFront (CDN) + AWS WAF ──HTTPS + encabezado secreto──► ALB (2 zonas)
-                                   │  /static/* (caché)                                   │
-                                   └─ /media/* ──► S3 (privado, OAC)                       ▼
-                                                                         Auto Scaling Group (EC2 t3.micro, 2–4)
-                                                                         Nginx + Gunicorn + Django
-                                                                                │            │
-                                                                   RDS PostgreSQL Multi-AZ   ElastiCache Redis
+                                   (caché de /static/*)                                   │
+                                                                                          ▼
+                                                     Auto Scaling Group (EC2 t3.micro, 2–4) ──► S3 privado (URLs firmadas)
+                                                     Nginx + Gunicorn + Django
+                                                            │                    │
+                                               RDS PostgreSQL Multi-AZ   ElastiCache Redis
 ```
 
 | Requisito | Implementación |
@@ -33,7 +33,7 @@ Usuario ──HTTPS──► Route 53 ──► CloudFront (CDN) + AWS WAF ─�
 | WAF | AWS WAF con reglas administradas (SQLi, XSS/Common, entradas maliciosas, reputación IP) y límite por IP |
 | MFA | TOTP obligatorio para ONG, coordinadores y administradores |
 | Caché | Redis (listado de actividades, panel de impacto, sesiones, geocodificación, clima) |
-| CDN | CloudFront para estáticos y archivos de S3 |
+| CDN | CloudFront para archivos estáticos (CSS, JS, imágenes) con HTTP/2 y HTTP/3 |
 
 ## Estructura
 
