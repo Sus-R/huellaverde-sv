@@ -23,9 +23,7 @@ jobs:
       - name: Revisar configuración
         run: python manage.py check
       - name: Migraciones al día
-        run: |
-          python manage.py makemigrations accounts activities || true
-          for f in accounts/migrations/0*.py activities/migrations/0*.py; do echo "=====FILE $f"; cat "$f"; echo "=====END"; done
+        run: python manage.py makemigrations --check --dry-run
       - name: Pruebas
         run: python manage.py test -v 2
   cloudformation:
