@@ -1,0 +1,22 @@
+[Unit]
+Description=Huella Verde SV (Gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=huellaverde
+Group=huellaverde
+WorkingDirectory=/opt/huellaverde/src/app
+EnvironmentFile=/etc/huellaverde.env
+# 2 vCPU en t3.micro -> 3 workers x 2 hilos
+ExecStart=/opt/huellaverde/venv/bin/gunicorn config.wsgi:application \
+  --bind 127.0.0.1:8000 --workers 3 --threads 2 --timeout 60 \
+  --access-logfile - --error-logfile -
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
