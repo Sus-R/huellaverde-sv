@@ -128,8 +128,11 @@ TIME_ZONE = "America/El_Salvador"
 USE_I18N = True
 USE_TZ = True
 
-# ---------- Archivos: estáticos con WhiteNoise (cacheados por CloudFront), media en S3 ----------
-STATIC_URL = "/static/"
+# ---------- Archivos: estáticos con WhiteNoise + CDN de Cloudflare, media en S3 privado ----------
+# CDN: en AWS los estáticos se piden a un Cloudflare Worker (huellaverde-cdn) que los toma de
+# este mismo sitio y los guarda en caché en el borde. WhiteNoise sigue sirviendo /static/ como origen.
+STATIC_HOST = env("STATIC_HOST", "").rstrip("/")
+STATIC_URL = STATIC_HOST + "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
@@ -140,7 +143,7 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 if env("AWS_STORAGE_BUCKET_NAME"):
-    # Fotos y certificados en S3; se sirven por CloudFront en /media/* (S3 privado con OAC)
+    # Fotos y certificados en S3 privado; se entregan con URLs firmadas que vencen
     STORAGES["default"] = {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
@@ -155,7 +158,7 @@ if env("AWS_STORAGE_BUCKET_NAME"):
     }
 if DEBUG:
     STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
-WHITENOISE_MAX_AGE = 60 * 60 * 24 * 30  # 30 días: los nombres llevan hash
+WHITENOISE_MAX_AGE = 60 * 60 * 24 * 365  # 1 año: los nombres llevan hash, cada versión es inmutable
 
 # ---------- Correo: SES en AWS, consola en local ----------
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Huella Verde SV <no-reply@huellaverde.local>")
@@ -164,7 +167,7 @@ if env("EMAIL_BACKEND") == "ses":
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-# ---------- Seguridad detrás de CloudFront + ALB ----------
+# ---------- Seguridad detrás del ALB (HTTPS termina en el balanceador) ----------
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = False
 if not DEBUG:
@@ -174,7 +177,7 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
-    # La redirección HTTP->HTTPS la hacen CloudFront y el ALB
+    # La redirección HTTP->HTTPS la hace el ALB (listener 80 -> 443)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_AGE = 60 * 60 * 8
 X_FRAME_OPTIONS = "DENY"
