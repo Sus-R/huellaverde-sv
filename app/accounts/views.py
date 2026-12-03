@@ -54,12 +54,13 @@ def signup_organization(request):
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     form = LoginForm(request.POST or None)
+    nxt = request.POST.get("next") or request.GET.get("next", "")
     if request.method == "POST" and form.is_valid():
         ident = form.cleaned_data["username"].strip()
         lock_key = f"login-fail:{ident.lower()}:{_client_ip(request)}"
         if cache.get(lock_key, 0) >= MAX_ATTEMPTS:
             messages.error(request, "Demasiados intentos fallidos. Espera 15 minutos.")
-            return render(request, "accounts/login.html", {"form": form})
+            return render(request, "accounts/login.html", {"form": form, "next": nxt})
 
         username = ident
         if "@" in ident:
@@ -72,7 +73,7 @@ def login_view(request):
             except ValueError:
                 cache.set(lock_key, 1, LOCK_SECONDS)
             messages.error(request, "Usuario o contraseña incorrectos.")
-            return render(request, "accounts/login.html", {"form": form})
+            return render(request, "accounts/login.html", {"form": form, "next": nxt})
 
         cache.delete(lock_key)
         if user.mfa_enabled:
@@ -87,7 +88,7 @@ def login_view(request):
             messages.info(request, "Tu rol requiere verificación en dos pasos. Configúrala para continuar.")
             return redirect("accounts:mfa_setup")
         return redirect(_safe_next(request))
-    return render(request, "accounts/login.html", {"form": form, "next": request.GET.get("next", "")})
+    return render(request, "accounts/login.html", {"form": form, "next": nxt})
 
 
 @require_http_methods(["GET", "POST"])
