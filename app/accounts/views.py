@@ -16,9 +16,12 @@ LOCK_SECONDS = 15 * 60
 
 
 def _client_ip(request):
-    # CloudFront -> ALB agregan la IP real del visitante al inicio de X-Forwarded-For
-    xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    return xff.split(",")[0].strip() if xff else request.META.get("REMOTE_ADDR", "")
+    # El ALB agrega la IP real del visitante al final de X-Forwarded-For y Nginx agrega la del ALB.
+    # Se toma la penúltima: lo que venga antes lo pudo escribir el propio visitante.
+    ips = [ip.strip() for ip in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if ip.strip()]
+    if len(ips) >= 2:
+        return ips[-2]
+    return ips[0] if ips else request.META.get("REMOTE_ADDR", "")
 
 
 def _safe_next(request, default="activities:dashboard"):
