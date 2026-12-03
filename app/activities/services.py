@@ -13,6 +13,7 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
+from django.utils.crypto import get_random_string
 
 from accounts.models import Organization, User
 
@@ -33,7 +34,7 @@ def make_qr_token(activity, mode):
     enviada por WhatsApp ya no sirve cuando llega.
     """
     assert mode in ("in", "out")
-    return signing.TimestampSigner(salt=QR_SALT).sign_object({"a": activity.pk, "m": mode, "n": signing.get_random_string(6)})
+    return signing.TimestampSigner(salt=QR_SALT).sign_object({"a": activity.pk, "m": mode, "n": get_random_string(6)})
 
 
 class CheckinError(Exception):
