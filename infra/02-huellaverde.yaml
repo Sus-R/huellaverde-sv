@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: >
   Huella Verde SV - Infraestructura completa (IaaS) optimizada para AWS Academy Learner Lab:
   VPC en 2 zonas sin NAT Gateway, ALB + Auto Scaling (EC2), RDS PostgreSQL Multi-AZ,
-  ElastiCache Redis, S3, CloudFront (CDN) + AWS WAF, HTTPS con ACM y DNS en Route 53.
+  ElastiCache Redis, S3 (privado, URLs firmadas), CloudFront (CDN) + AWS WAF, HTTPS con ACM y DNS en Route 53.
 
 Metadata:
   AWS::CloudFormation::Interface:
@@ -200,9 +200,9 @@ Resources:
     Type: AWS::SecretsManager::Secret
     Properties:
       Name: huellaverde/demo
-      Description: Contrasena de las cuentas de demostracion (admin, ong.marlimpio, coord.udss, est.ana...)
+      Description: Contrasena de las cuentas de demostracion (admin, ong.marlimpio, coord.ujmd, est.ana...)
       GenerateSecretString:
-        SecretStringTemplate: '{"usuarios": "admin, ong.marlimpio, ong.redverde, coord.udss, coord.itdo, est.ana, est.carlos"}'
+        SecretStringTemplate: '{"usuarios": "admin, ong.marlimpio, ong.redverde, coord.ujmd, coord.itdo, est.ana, est.carlos"}'
         GenerateStringKey: password
         PasswordLength: 14
         ExcludePunctuation: true
@@ -283,14 +283,6 @@ Resources:
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
-          - Sid: SoloCloudFront
-            Effect: Allow
-            Principal: { Service: cloudfront.amazonaws.com }
-            Action: s3:GetObject
-            Resource: !Sub "${MediaBucket.Arn}/media/*"
-            Condition:
-              StringEquals:
-                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
           - Sid: SoloHTTPS
             Effect: Deny
             Principal: "*"
@@ -424,7 +416,6 @@ Resources:
             REDIS_URL=redis://${Redis.RedisEndpoint.Address}:${Redis.RedisEndpoint.Port}/0
             AWS_STORAGE_BUCKET_NAME=${MediaBucket}
             AWS_REGION=${AWS::Region}
-            MEDIA_DOMAIN=${DomainName}
             DEMO_PASSWORD=$DEMO_PWD
             INSTANCE_ID=$IID
             INSTANCE_AZ=$AZ
@@ -518,15 +509,6 @@ Resources:
             ManagedRuleGroupStatement: { VendorName: AWS, Name: AWSManagedRulesSQLiRuleSet }
           VisibilityConfig: { SampledRequestsEnabled: true, CloudWatchMetricsEnabled: true, MetricName: sqli }
 
-  MediaOAC:
-    Type: AWS::CloudFront::OriginAccessControl
-    Properties:
-      OriginAccessControlConfig:
-        Name: huellaverde-media-oac
-        OriginAccessControlOriginType: s3
-        SigningBehavior: always
-        SigningProtocol: sigv4
-
   Distribution:
     Type: AWS::CloudFront::Distribution
     Properties:
@@ -553,10 +535,6 @@ Resources:
             OriginCustomHeaders:
               - HeaderName: X-Origin-Verify
                 HeaderValue: !Select [2, !Split ["/", !Ref AWS::StackId]]
-          - Id: media
-            DomainName: !GetAtt MediaBucket.RegionalDomainName
-            S3OriginConfig: { OriginAccessIdentity: "" }
-            OriginAccessControlId: !GetAtt MediaOAC.Id
         DefaultCacheBehavior:
           TargetOriginId: alb
           ViewerProtocolPolicy: redirect-to-https
@@ -573,12 +551,6 @@ Resources:
             AllowedMethods: [GET, HEAD]
             Compress: true
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6        # Managed-CachingOptimized
-          - PathPattern: /media/*
-            TargetOriginId: media
-            ViewerProtocolPolicy: redirect-to-https
-            AllowedMethods: [GET, HEAD]
-            Compress: true
-            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
 
   # ===================================================================== DNS
   SiteRecordA:
