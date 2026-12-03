@@ -11,14 +11,17 @@ La asistencia se registra con un **QR rotativo + geolocalización**, la ONG vali
 ## Arquitectura en AWS (IaaS)
 
 ```
-Usuario ──HTTPS──► Route 53 ──► CloudFront (CDN) + AWS WAF ──HTTPS + encabezado secreto──► ALB (2 zonas)
-                                   (caché de /static/*)                                   │
-                                                                                          ▼
-                                                     Auto Scaling Group (EC2 t3.micro, 2–4) ──► S3 privado (URLs firmadas)
-                                                     Nginx + Gunicorn + Django
-                                                            │                    │
-                                               RDS PostgreSQL Multi-AZ   ElastiCache Redis
+Usuario ──HTTPS──► Route 53 ──► AWS WAF ──► ALB (2 zonas, certificado ACM)
+   │                                           │
+   │ css/js/img                                ▼
+   └──────► CDN jsDelivr (GitHub @commit)   Auto Scaling Group (EC2 t3.micro, 2–4) ──► S3 privado (URLs firmadas)
+                                            Nginx + Gunicorn + Django
+                                                   │                    │
+                                      RDS PostgreSQL Multi-AZ   ElastiCache Redis
 ```
+
+> AWS Academy Learner Lab no permite crear distribuciones de CloudFront (`cloudfront:CreateDistribution` denegado),
+> por eso el WAF va en el balanceador (WAF regional) y la CDN de estáticos es jsDelivr.
 
 | Requisito | Implementación |
 |---|---|
@@ -29,11 +32,11 @@ Usuario ──HTTPS──► Route 53 ──► CloudFront (CDN) + AWS WAF ─�
 | Arquitectura redundante | 2 zonas de disponibilidad, instancias sin estado, RDS Multi‑AZ |
 | Autoescalado | Auto Scaling Group 2–4 instancias, política de seguimiento de CPU al 50 % |
 | Respaldo y DR | Backups automáticos de RDS (7 días, restauración a un punto en el tiempo), snapshot final, S3 versionado, infraestructura como código (CloudFormation) |
-| HTTPS | Certificados ACM en CloudFront y ALB, TLS 1.2+, HSTS |
-| WAF | AWS WAF con reglas administradas (SQLi, XSS/Common, entradas maliciosas, reputación IP) y límite por IP |
+| HTTPS | Certificado ACM en el ALB, redirección 80→443, TLS 1.2+, HSTS |
+| WAF | AWS WAF regional asociado al ALB, con reglas administradas (SQLi, XSS/Common, entradas maliciosas, reputación IP) y límite por IP |
 | MFA | TOTP obligatorio para ONG, coordinadores y administradores |
 | Caché | Redis (listado de actividades, panel de impacto, sesiones, geocodificación, clima) |
-| CDN | CloudFront para archivos estáticos (CSS, JS, imágenes) con HTTP/2 y HTTP/3 |
+| CDN | jsDelivr (CDN global) para CSS, JS e imágenes, versionado por commit; Leaflet y Chart.js también por CDN |
 
 ## Estructura
 
