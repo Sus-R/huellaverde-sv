@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}Impacto ambiental{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <h1>Panel de impacto ambiental</h1>
+    <p class="muted">Indicadores calculados con los datos que registran las ONG al cerrar cada jornada. Se actualizan cada 5 minutos (caché en Redis).</p>
+    <div class="grid g4 mt">
+      <div class="stat"><div class="n">{{ impact.waste_kg|floatformat:0|intcomma }}</div><div class="l">kg de residuos recolectados <span class="tag">ODS 14.1 · 12.5</span></div></div>
+      <div class="stat"><div class="n">{{ impact.recyclable_kg|floatformat:0|intcomma }}</div><div class="l">kg enviados a reciclaje</div></div>
+      <div class="stat"><div class="n">{{ impact.trees_planted|intcomma }}</div><div class="l">árboles plantados <span class="tag">ODS 15.2 · 13</span></div></div>
+      <div class="stat"><div class="n">{{ impact.area_m2|intcomma }}</div><div class="l">m² intervenidos</div></div>
+      <div class="stat"><div class="n">{{ impact.volunteer_hours|floatformat:0|intcomma }}</div><div class="l">horas de voluntariado validadas <span class="tag">ODS 4.7</span></div></div>
+      <div class="stat"><div class="n">{{ impact.active_volunteers }}</div><div class="l">voluntarios activos</div></div>
+      <div class="stat"><div class="n">{{ impact.attendance_rate }}%</div><div class="l">tasa de asistencia</div></div>
+      <div class="stat"><div class="n">{{ impact.active_partners }}</div><div class="l">alianzas activas <span class="tag">ODS 17.17</span></div></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><h3>Horas validadas por mes</h3><div class="chart-box"><canvas id="c-hours"></canvas></div></div>
+      <div class="card"><h3>Residuos por tipo de jornada (kg)</h3><div class="chart-box"><canvas id="c-kind"></canvas></div></div>
+    </div>
+    <div class="card mt">
+      <h3>Por departamento</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Departamento</th><th>kg de residuos</th><th>Árboles</th></tr>
+        {% for d in impact.by_department %}<tr><td>{{ d.department }}</td><td>{{ d.waste_kg|floatformat:0|intcomma }}</td><td>{{ d.trees|intcomma }}</td></tr>{% endfor %}
+      </table></div>
+    </div>
+    <p class="small muted mt">También disponible por API: <a href="/api/v1/impact/">/api/v1/impact/</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{{ impact|json_script:"impact-data" }}
+<script>
+const D = JSON.parse(document.getElementById("impact-data").textContent);
+const green = "#1f6f4a", sea = "#1d6f8f";
+new Chart(document.getElementById("c-hours"), {type: "line", data: {labels: D.hours_by_month.map(x => x.month),
+  datasets: [{label: "Horas", data: D.hours_by_month.map(x => x.hours), borderColor: green, backgroundColor: "rgba(31,111,74,.12)", fill: true, tension: .3}]},
+  options: {maintainAspectRatio: false, plugins: {legend: {display: false}}}});
+new Chart(document.getElementById("c-kind"), {type: "bar", data: {labels: D.by_kind.map(x => x.kind),
+  datasets: [{label: "kg", data: D.by_kind.map(x => x.waste_kg), backgroundColor: sea, borderRadius: 6}]},
+  options: {maintainAspectRatio: false, plugins: {legend: {display: false}}}});
+</script>
+{% endblock %}

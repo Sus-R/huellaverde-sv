@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Acerca del proyecto{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap" style="max-width:820px">
+  <h1>Acerca de Huella Verde SV</h1>
+  <p>El Salvador tiene miles de estudiantes que necesitan horas sociales para graduarse y problemas ambientales que necesitan manos: miles de toneladas de desechos diarios, playas y ríos contaminados y pérdida de cobertura forestal. Las ONG convocan por redes sociales y llevan asistencias en papel; las universidades validan horas con hojas firmadas difíciles de comprobar.</p>
+  <p>Huella Verde SV conecta ambos lados con asistencia verificable (QR rotativo + ubicación + validación de la ONG), certificados con verificación pública y un panel que mide el impacto ambiental de cada jornada.</p>
+  <h2 class="mt">Objetivos de Desarrollo Sostenible</h2>
+  <ul>
+    <li><strong>ODS 13</strong> Acción por el clima · <strong>ODS 14</strong> Vida submarina · <strong>ODS 15</strong> Vida de ecosistemas terrestres</li>
+    <li>Apoyo: <strong>ODS 4.7</strong> Educación para el desarrollo sostenible · <strong>ODS 17</strong> Alianzas</li>
+  </ul>
+  <h2 class="mt">Tecnología</h2>
+  <p>Django 5 en Amazon EC2 (Auto Scaling en 2 zonas de disponibilidad) detrás de un Application Load Balancer, PostgreSQL en Amazon RDS, Redis en ElastiCache, archivos en S3, CloudFront como CDN con AWS WAF, HTTPS con certificados de ACM y dominio en Route 53.</p>
+</div></section>
+{% endblock %}

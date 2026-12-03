@@ -1,0 +1,73 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{% if instance %}Editar{% else %}Nueva{% endif %} actividad{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card form-card form-wide">
+    <h1>{% if instance %}Editar actividad{% else %}Publicar una actividad{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="form-row">
+        <div>{{ form.title.label_tag }}{{ form.title }}{{ form.title.errors }}</div>
+        <div>{{ form.kind.label_tag }}{{ form.kind }}{{ form.kind.errors }}</div>
+      </div>
+      {{ form.description.label_tag }}{{ form.description }}{{ form.description.errors }}
+      <div class="form-row">
+        <div>{{ form.starts_at.label_tag }}{{ form.starts_at }}{{ form.starts_at.errors }}</div>
+        <div>{{ form.ends_at.label_tag }}{{ form.ends_at }}{{ form.ends_at.errors }}</div>
+      </div>
+      <label for="geo-q">Buscar el lugar <span class="muted small">(geocodificación con OpenStreetMap Nominatim)</span></label>
+      <div class="actions"><input id="geo-q" class="input" style="flex:1" placeholder="Ej. Playa El Tunco, La Libertad"><button type="button" class="btn btn-light" id="geo-btn">Buscar</button></div>
+      <div id="geo-results" class="small"></div>
+      <div id="picker" class="map map-sm mt"></div>
+      <div class="form-row">
+        <div>{{ form.latitude.label_tag }}{{ form.latitude }}{{ form.latitude.errors }}</div>
+        <div>{{ form.longitude.label_tag }}{{ form.longitude }}{{ form.longitude.errors }}</div>
+      </div>
+      <div class="form-row">
+        <div>{{ form.place_name.label_tag }}{{ form.place_name }}{{ form.place_name.errors }}</div>
+        <div>{{ form.department.label_tag }}{{ form.department }}{{ form.department.errors }}</div>
+      </div>
+      {{ form.meeting_point.label_tag }}{{ form.meeting_point }}
+      <div class="form-row">
+        <div>{{ form.capacity.label_tag }}{{ form.capacity }}{{ form.capacity.errors }}</div>
+        <div>{{ form.hours.label_tag }}{{ form.hours }}{{ form.hours.errors }}</div>
+      </div>
+      {{ form.what_to_bring.label_tag }}{{ form.what_to_bring }}
+      {{ form.photo.label_tag }}{{ form.photo }}<span class="help">Se guarda en Amazon S3 y se sirve por CloudFront.</span>
+      <div class="actions mt"><button class="btn">Guardar y publicar</button><a href="{% url 'activities:ngo_panel' %}">Cancelar</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/map.js' %}"></script>
+<script>
+const picker = HV.pickerMap("picker", "id_latitude", "id_longitude");
+const out = document.getElementById("geo-results");
+async function search() {
+  const q = document.getElementById("geo-q").value;
+  out.textContent = "Buscando…";
+  const r = await fetch("{% url 'activities:geocode' %}?q=" + encodeURIComponent(q));
+  const data = await r.json();
+  out.innerHTML = "";
+  if (!data.results.length) { out.textContent = "Sin resultados. Haz clic en el mapa para marcar el lugar."; return; }
+  data.results.forEach(x => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "linklike"; b.style.display = "block"; b.style.margin = "6px 0";
+    b.textContent = "📍 " + x.name;
+    b.onclick = () => {
+      picker.set(x.lat, x.lng);
+      document.getElementById("id_place_name").value = x.name.split(",").slice(0, 2).join(",");
+      const dep = document.getElementById("id_department");
+      [...dep.options].forEach(o => { if (x.department && o.value === x.department) dep.value = o.value; });
+      out.innerHTML = "";
+    };
+    out.appendChild(b);
+  });
+}
+document.getElementById("geo-btn").onclick = search;
+document.getElementById("geo-q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); search(); } });
+</script>
+{% endblock %}

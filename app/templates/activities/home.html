@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% load humanize %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <span class="pill">🌎 ODS 13 · 14 · 15 — El Salvador</span>
+    <h1>Tus horas sociales pueden limpiar una playa y sembrar un bosque.</h1>
+    <p>Huella Verde SV conecta a ONG ambientales con estudiantes que necesitan horas sociales. La asistencia se registra con QR en el sitio, la ONG valida, y tu certificado se puede verificar en línea.</p>
+    <div class="hero-actions">
+      <a class="btn" href="{% url 'activities:list' %}">Ver actividades</a>
+      <a class="btn btn-outline" href="{% url 'accounts:signup_org' %}">Soy una ONG o universidad</a>
+    </div>
+    <div class="grid g4 stats">
+      <div class="stat"><div class="n">{{ impact.waste_kg|floatformat:0|intcomma }}</div><div class="l">kg de residuos recolectados</div></div>
+      <div class="stat"><div class="n">{{ impact.trees_planted|intcomma }}</div><div class="l">árboles plantados</div></div>
+      <div class="stat"><div class="n">{{ impact.volunteer_hours|floatformat:0|intcomma }}</div><div class="l">horas de voluntariado validadas</div></div>
+      <div class="stat"><div class="n">{{ impact.active_volunteers }}</div><div class="l">voluntarios activos</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>¿Cómo funciona?</h2>
+    <div class="steps mt">
+      <div class="step"><h3>La ONG publica</h3><p class="muted">Tipo de jornada, lugar en el mapa, cupo y horas que otorga.</p></div>
+      <div class="step"><h3>Te inscribes</h3><p class="muted">Recibes la confirmación por correo con el punto de reunión y qué llevar.</p></div>
+      <div class="step"><h3>Escaneas el QR</h3><p class="muted">El código cambia cada 15 segundos y se valida tu ubicación: nadie marca por otro.</p></div>
+      <div class="step"><h3>La ONG valida</h3><p class="muted">Registra los kg recolectados o árboles plantados y aprueba tus horas.</p></div>
+      <div class="step"><h3>Certificado verificable</h3><p class="muted">PDF con código único que tu universidad comprueba en línea o por API.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="actions" style="justify-content:space-between"><h2>Próximas jornadas</h2><a href="{% url 'activities:list' %}">Ver todas →</a></div>
+    <div class="grid g2 mt">
+      <div id="map" class="map"></div>
+      <div class="grid" style="gap:12px">
+        {% for a in upcoming|slice:":4" %}
+          <a class="card act" href="{{ a.get_absolute_url }}">
+            <div class="actions"><span class="ico">{{ a.icon }}</span><span class="tag">{{ a.get_kind_display }}</span><span class="meta">{{ a.starts_at|date:"D d M, H:i" }}</span></div>
+            <strong>{{ a.title }}</strong>
+            <span class="meta">{{ a.organization }} · {{ a.hours }} h</span>
+          </a>
+        {% empty %}<p class="muted">Pronto habrá nuevas actividades.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% load static %}<script src="{% static 'js/map.js' %}"></script>
+{{ map_points|json_script:"map-data" }}
+<script>HV.pointsMap("map", JSON.parse(document.getElementById("map-data").textContent));</script>
+{% endblock %}

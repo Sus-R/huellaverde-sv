@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}QR de {% if mode == "in" %}entrada{% else %}salida{% endif %}{% endblock %}
+{% block bodyclass %}qr-page{% endblock %}
+{% block content %}
+<div class="qr-box">
+  <h1 style="color:#fff">{% if mode == "in" %}📥 Registra tu ENTRADA{% else %}📤 Registra tu SALIDA{% endif %}</h1>
+  <p style="opacity:.85">{{ a.title }} · Escanea con la cámara de tu celular</p>
+  <img id="qr" alt="Código QR de asistencia" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  <div class="qr-timer"><div id="bar" style="width:100%"></div></div>
+  <div class="qr-counts"><span>✅ Entradas: <strong id="cin">0</strong></span><span>👋 Salidas: <strong id="cout">0</strong></span></div>
+  <p class="small" style="opacity:.7;margin-top:18px">El código cambia cada {{ rotate }} segundos: una foto enviada por mensaje no sirve.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const url = "{% url 'activities:qr_token' a.pk mode %}", every = {{ rotate }};
+let left = every;
+async function refresh() {
+  try {
+    const r = await fetch(url, {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    document.getElementById("qr").src = d.qr;
+    document.getElementById("cin").textContent = d.checked_in;
+    document.getElementById("cout").textContent = d.checked_out;
+  } catch (e) { console.log("Error al renovar QR", e); }
+  left = every;
+}
+setInterval(() => {
+  left -= 1;
+  document.getElementById("bar").style.width = Math.max(left / every * 100, 0) + "%";
+  if (left <= 0) refresh();
+}, 1000);
+refresh();
+</script>
+{% endblock %}

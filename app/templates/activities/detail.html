@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <a href="{% url 'activities:list' %}">← Actividades</a>
+    <div class="grid g2 mt">
+      <div>
+        <div class="actions"><span style="font-size:2.4rem">{{ a.icon }}</span><span class="tag">{{ a.get_kind_display }}</span>
+          {% if a.status == "CLOSED" %}<span class="tag tag-muted">Cerrada</span>{% elif not a.is_upcoming %}<span class="tag tag-muted">Finalizada</span>{% endif %}</div>
+        <h1 class="mt">{{ a.title }}</h1>
+        <p class="meta">Organiza <strong>{{ a.organization.name }}</strong>{% if a.organization.verified %} ✔️ verificada{% endif %}</p>
+        <p>{{ a.description|linebreaksbr }}</p>
+        <div class="card">
+          <p>📅 <strong>{{ a.starts_at|date:"l d \d\e F \d\e Y" }}</strong>, de {{ a.starts_at|time:"H:i" }} a {{ a.ends_at|time:"H:i" }}</p>
+          <p>📍 {{ a.place_name }}{% if a.department %} · {{ a.department }}{% endif %}</p>
+          {% if a.meeting_point %}<p>🚩 Punto de reunión: {{ a.meeting_point }}</p>{% endif %}
+          {% if a.what_to_bring %}<p>🎒 Qué llevar: {{ a.what_to_bring }}</p>{% endif %}
+          <p>⏱️ Otorga <strong>{{ a.hours }} horas sociales</strong> · 👥 {{ a.enrolled_count }}/{{ a.capacity }} inscritos</p>
+        </div>
+        {% if weather %}
+        <div class="weather mt">
+          <span class="w-ico">{{ weather.icon }}</span>
+          <div><strong>Pronóstico para ese día: {{ weather.desc }}</strong><br>
+            <span class="small">{{ weather.tmin|floatformat:0 }}–{{ weather.tmax|floatformat:0 }} °C · lluvia {{ weather.rain }}% · índice UV {{ weather.uv|floatformat:0 }}
+            · <span class="muted">fuente: Open-Meteo</span></span></div>
+        </div>
+        {% endif %}
+        <div class="mt">
+          {% if result %}
+            <div class="card"><h3>Resultado de la jornada</h3>
+              {% if result.waste_kg %}<p>🗑️ {{ result.waste_kg }} kg de residuos ({{ result.recyclable_kg }} kg reciclables)</p>{% endif %}
+              {% if result.trees_planted %}<p>🌳 {{ result.trees_planted }} árboles plantados</p>{% endif %}
+              {% if result.area_m2 %}<p>📐 {{ result.area_m2 }} m² intervenidos</p>{% endif %}
+            </div>
+          {% elif enrollment and enrollment.status == "ENROLLED" %}
+            <div class="msg">✅ Estás inscrito. El día de la actividad escanea el QR que mostrará la ONG.</div>
+            {% if not enrollment.check_in_at %}
+            <form method="post" action="{% url 'activities:cancel' a.pk %}">{% csrf_token %}<button class="btn btn-outline btn-sm">Cancelar inscripción</button></form>
+            {% endif %}
+          {% elif a.is_open %}
+            {% if user.is_authenticated %}
+              {% if user.is_volunteer %}
+                <form method="post" action="{% url 'activities:enroll' a.pk %}">{% csrf_token %}
+                  <button class="btn" {% if a.spots_left == 0 %}disabled{% endif %}>{% if a.spots_left == 0 %}Sin cupo{% else %}Inscribirme{% endif %}</button>
+                </form>
+              {% elif user.organization_id == a.organization_id %}
+                <a class="btn" href="{% url 'activities:manage' a.pk %}">Administrar actividad</a>
+              {% endif %}
+            {% else %}
+              <a class="btn" href="{% url 'accounts:login' %}?next={{ request.path }}">Inicia sesión para inscribirte</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+      <div>
+        {% if a.photo %}<img src="{{ a.photo.url }}" alt="" class="mb" style="border-radius:14px">{% endif %}
+        <div id="map" class="map"></div>
+        <p class="small muted">Mapa: OpenStreetMap · {{ a.latitude }}, {{ a.longitude }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/map.js' %}"></script>
+{{ map_points|json_script:"map-data" }}
+<script>HV.pointsMap("map", JSON.parse(document.getElementById("map-data").textContent));</script>
+{% endblock %}

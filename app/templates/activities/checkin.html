@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Registrar asistencia{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card checkin">
+    {% if error %}
+      <div class="big-icon">⚠️</div>
+      <h1>No se pudo registrar</h1>
+      <p>{{ error }}</p>
+      <a class="btn mt" href="{% url 'activities:dashboard' %}">Ir a mi panel</a>
+    {% else %}
+      <div class="big-icon" id="icon">📍</div>
+      <h1 id="title">Registrando tu asistencia…</h1>
+      <p id="msg" class="muted">Permite el acceso a tu ubicación para confirmar que estás en el lugar de la actividad.</p>
+      <div id="actions" style="display:none" class="mt"><a class="btn" href="{% url 'activities:dashboard' %}">Ir a mi panel</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if not error %}
+<script>
+function csrf() { const m = document.cookie.match(/csrftoken=([^;]+)/); return m ? m[1] : ""; }
+async function send(lat, lng) {
+  try {
+    const r = await fetch("{% url 'activities:checkin' %}", {
+      method: "POST", credentials: "same-origin",
+      headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()},
+      body: JSON.stringify({lat: lat, lng: lng})
+    });
+    const d = await r.json();
+    document.getElementById("icon").textContent = d.ok ? "✅" : "⚠️";
+    document.getElementById("title").textContent = d.ok ? (d.activity || "¡Listo!") : "No se pudo registrar";
+    document.getElementById("msg").textContent = d.message;
+  } catch (e) {
+    document.getElementById("msg").textContent = "Error de conexión. Intenta de nuevo.";
+  }
+  document.getElementById("actions").style.display = "block";
+}
+if ("geolocation" in navigator) {
+  navigator.geolocation.getCurrentPosition(
+    p => send(p.coords.latitude, p.coords.longitude),
+    () => send(null, null),   // sin permiso de GPS: se registra y la ONG lo ve marcado "sin GPS"
+    {enableHighAccuracy: true, timeout: 10000, maximumAge: 0}
+  );
+} else { send(null, null); }
+</script>
+{% endif %}
+{% endblock %}

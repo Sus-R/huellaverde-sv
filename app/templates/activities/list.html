@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Actividades{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <h1>Actividades de voluntariado</h1>
+    <p class="muted">Jornadas abiertas publicadas por ONG verificadas. Todas otorgan horas sociales.</p>
+    <form class="filters" method="get">
+      <div><label for="tipo">Tipo</label>
+        <select class="input" name="tipo" id="tipo"><option value="">Todos</option>
+          {% for v, l in kinds %}<option value="{{ v }}" {% if v == kind %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select></div>
+      <div><label for="departamento">Departamento</label>
+        <select class="input" name="departamento" id="departamento"><option value="">Todos</option>
+          {% for d in departments %}<option {% if d == dept %}selected{% endif %}>{{ d }}</option>{% endfor %}
+        </select></div>
+      <button class="btn">Filtrar</button>
+    </form>
+    <div id="map" class="map mb"></div>
+    <div class="grid g3">
+      {% for a in activities %}
+        <a class="card act" href="{{ a.get_absolute_url }}">
+          <div class="actions"><span class="ico">{{ a.icon }}</span><span class="tag">{{ a.get_kind_display }}</span>
+            {% if a.left == 0 %}<span class="tag tag-danger">Sin cupo</span>{% elif a.left < 10 %}<span class="tag tag-warn">Quedan {{ a.left }}</span>{% endif %}</div>
+          <h3>{{ a.title }}</h3>
+          <span class="meta">📅 {{ a.starts_at|date:"l d \d\e F, H:i" }}</span>
+          <span class="meta">📍 {{ a.place_name }}</span>
+          <span class="meta">🏷️ {{ a.organization }} · <strong>{{ a.hours }} horas</strong> · {{ a.n }}/{{ a.capacity }} inscritos</span>
+        </a>
+      {% empty %}
+        <p class="muted">No hay actividades con esos filtros.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/map.js' %}"></script>
+{{ map_points|json_script:"map-data" }}
+<script>HV.pointsMap("map", JSON.parse(document.getElementById("map-data").textContent));</script>
+{% endblock %}
