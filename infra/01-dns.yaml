@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Huella Verde SV - Paso 1: zona DNS en Route 53 para el subdominio.
+  Despues de crearla, se agregan en GoDaddy 4 registros NS (huellaverde -> servidores de esta zona).
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: huellaverde.ges-sv.xyz
+    Description: Subdominio delegado desde GoDaddy
+
+Resources:
+  HostedZone:
+    Type: AWS::Route53::HostedZone
+    Properties:
+      Name: !Ref DomainName
+      HostedZoneConfig:
+        Comment: Huella Verde SV (subdominio delegado desde GoDaddy)
+      HostedZoneTags:
+        - Key: Project
+          Value: huellaverde
+
+Outputs:
+  HostedZoneId:
+    Value: !Ref HostedZone
+    Export:
+      Name: huellaverde-hosted-zone-id
+  NameServers:
+    Description: Copiar estos 4 valores como registros NS "huellaverde" en GoDaddy
+    Value: !Join [", ", !GetAtt HostedZone.NameServers]
