@@ -58,8 +58,8 @@ class Command(BaseCommand):
         now = timezone.now()
 
         unis = [
-            Organization.objects.get_or_create(name="Universidad Demo de San Salvador", defaults=dict(
-                kind="UNIVERSITY", short_name="UDSS", required_hours=500, verified=True, verified_at=now))[0],
+            Organization.objects.get_or_create(name="Universidad Dr. José Matías Delgado", defaults=dict(
+                kind="UNIVERSITY", short_name="UJMD", required_hours=500, verified=True, verified_at=now))[0],
             Organization.objects.get_or_create(name="Instituto Tecnológico Demo de Occidente", defaults=dict(
                 kind="UNIVERSITY", short_name="ITDO", required_hours=300, verified=True, verified_at=now))[0],
         ]
@@ -85,7 +85,7 @@ class Command(BaseCommand):
 
         self._ensure_admin(password)
         ngo_users = [mk("ong.marlimpio", "NGO", ngos[0], "Laura", "Menjívar"), mk("ong.redverde", "NGO", ngos[1], "Roberto", "Quintanilla")]
-        mk("coord.udss", "COORDINATOR", unis[0], "Patricia", "Orellana")
+        mk("coord.ujmd", "COORDINATOR", unis[0], "Patricia", "Orellana")
         mk("coord.itdo", "COORDINATOR", unis[1], "Manuel", "Zelaya")
         students = [mk("est.ana", "VOLUNTEER", unis[0], "Ana", "Hernández", "HA2023001"),
                     mk("est.carlos", "VOLUNTEER", unis[0], "Carlos", "Martínez", "MC2022014")]
