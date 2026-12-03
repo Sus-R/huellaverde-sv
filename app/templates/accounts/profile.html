@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Mi perfil{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card form-card">
+    <h1>Mi perfil</h1>
+    <p><strong>{{ user.get_full_name|default:user.username }}</strong> · {{ user.get_role_display }}{% if user.organization %} · {{ user.organization }}{% endif %}</p>
+    <p class="meta">{{ user.email }}</p>
+    <h2 class="mt">Seguridad</h2>
+    <p>Verificación en dos pasos: {% if user.mfa_enabled %}<span class="tag">✔ Activa</span>{% else %}<span class="tag tag-warn">Inactiva</span> <a href="{% url 'accounts:mfa_setup' %}?next={{ request.path }}">Activar</a>{% endif %}</p>
+    <h2 class="mt">Token de la API</h2>
+    <p class="small muted">Para conectar el sistema de tu universidad u ONG con la API REST (<a href="/api/v1/docs/">documentación</a>). Envíalo en el encabezado <code>Authorization: Token &lt;token&gt;</code>.</p>
+    {% if token %}<p class="secret">{{ token }}</p>{% elif has_token %}<p class="small">Ya tienes un token activo. Generar uno nuevo invalida el anterior.</p>{% endif %}
+    <form method="post">{% csrf_token %}<button class="btn btn-light" name="action" value="token">Generar token</button></form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Activar MFA{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card form-card">
+    <h1>Activa la verificación en dos pasos</h1>
+    <ol>
+      <li>Instala <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong> o similar en tu celular.</li>
+      <li>Escanea este código QR con la app.</li>
+      <li>Escribe el código de 6 dígitos que aparece en la app.</li>
+    </ol>
+    <div class="center"><img src="{{ qr }}" alt="QR para la app autenticadora" width="220" height="220"></div>
+    <p class="small muted center">¿No puedes escanear? Ingresa esta clave manualmente:</p>
+    <p class="secret center">{{ secret }}</p>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {{ form.code.label_tag }}{{ form.code }}{{ form.code.errors }}
+      <button class="btn btn-block mt">Activar MFA</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

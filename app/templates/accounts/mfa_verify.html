@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Verificación en dos pasos{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card form-card center">
+    <div class="big-icon">🔐</div>
+    <h1>Verificación en dos pasos</h1>
+    <p class="muted">Hola {{ pending_user.first_name|default:pending_user.username }}. Abre tu app autenticadora e ingresa el código de 6 dígitos de <strong>Huella Verde SV</strong>.</p>
+    <form method="post">{% csrf_token %}
+      {{ form.code }}{{ form.code.errors }}
+      <button class="btn btn-block mt">Verificar</button>
+    </form>
+    <p class="small mt"><a href="{% url 'accounts:login' %}">← Volver</a></p>
+  </div>
+</div>
+{% endblock %}

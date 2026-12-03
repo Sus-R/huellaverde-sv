@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Registro{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card form-card">
+    {% if kind == "volunteer" %}
+      <h1>Únete como voluntario</h1>
+      <p class="muted">Inscríbete en jornadas ambientales y acumula horas sociales verificables.</p>
+    {% else %}
+      <h1>Registra tu ONG o universidad</h1>
+      <p class="muted">Un administrador verificará la organización antes de que pueda publicar o consultar horas.</p>
+    {% endif %}
+    <form method="post" novalidate>{% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for f in form %}
+        {{ f.label_tag }}{{ f }}{% if f.help_text %}<span class="help">{{ f.help_text|safe }}</span>{% endif %}{{ f.errors }}
+      {% endfor %}
+      <button class="btn btn-block mt">Crear cuenta</button>
+    </form>
+    <p class="small mt">¿Ya tienes cuenta? <a href="{% url 'accounts:login' %}">Inicia sesión</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card form-card">
+    <h1>Iniciar sesión</h1>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next|default:request.GET.next|default:'' }}">
+      {{ form.username.label_tag }}{{ form.username }}
+      {{ form.password.label_tag }}{{ form.password }}
+      <button class="btn btn-block mt">Continuar</button>
+    </form>
+    <p class="small muted mt">🔐 ONG, coordinadores y administradores usan verificación en dos pasos (MFA) con una app como Google Authenticator o Microsoft Authenticator.</p>
+    <p class="small">¿No tienes cuenta? <a href="{% url 'accounts:signup' %}">Regístrate como voluntario</a> · <a href="{% url 'accounts:signup_org' %}">Registra tu ONG o universidad</a></p>
+  </div>
+</div>
+{% endblock %}
