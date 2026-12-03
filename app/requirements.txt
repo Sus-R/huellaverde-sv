@@ -1,0 +1,14 @@
+Django>=5.2,<5.3
+djangorestframework>=3.15,<4
+drf-spectacular>=0.28,<1
+psycopg[binary]>=3.2,<4
+django-redis>=5.4,<7
+redis>=5,<7
+django-storages[s3]>=1.14,<2
+boto3>=1.35
+gunicorn>=23,<24
+whitenoise>=6.7,<7
+pyotp>=2.9,<3
+qrcode[pil]>=8,<9
+reportlab>=4.2,<6
+requests>=2.32,<3
