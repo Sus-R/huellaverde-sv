@@ -15,13 +15,18 @@ class StyledMixin:
             field.widget.attrs.setdefault("class", css)
 
 
+class InstitucionChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return f"{obj.name} ({obj.short_name})" if obj.short_name else obj.name
+
+
 class VolunteerSignupForm(StyledMixin, UserCreationForm):
     first_name = forms.CharField(label="Nombres", max_length=150)
     last_name = forms.CharField(label="Apellidos", max_length=150)
     email = forms.EmailField(label="Correo")
-    organization = forms.ModelChoiceField(
+    organization = InstitucionChoiceField(
         label="Universidad o institución",
-        queryset=Organization.objects.filter(kind=Organization.Kind.UNIVERSITY, verified=True),
+        queryset=Organization.objects.filter(kind=Organization.Kind.UNIVERSITY, verified=True).order_by("name"),
         empty_label="Selecciona tu institución",
     )
     student_id = forms.CharField(label="Carnet", max_length=30)
@@ -72,7 +77,10 @@ class OrganizationSignupForm(StyledMixin, UserCreationForm):
     def clean_org_name(self):
         name = self.cleaned_data["org_name"].strip()
         if Organization.objects.filter(name__iexact=name).exists():
-            raise forms.ValidationError("Esa organización ya está registrada.")
+            raise forms.ValidationError(
+                "Esa organización ya está registrada. Si eres coordinador de esa universidad, "
+                "pide al administrador que cree tu cuenta para verificar que trabajas ahí."
+            )
         return name
 
     def save(self, commit=True):
