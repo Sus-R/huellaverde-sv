@@ -177,3 +177,13 @@ class FlowTests(TestCase):
             self.client.post(reverse("accounts:login"), {"username": "est", "password": "mala"})
         r = self.client.post(reverse("accounts:login"), {"username": "est", "password": PWD})
         self.assertContains(r, "Demasiados intentos")
+
+
+class InfraTests(TestCase):
+    def test_client_ip_behind_alb(self):
+        from django.test import RequestFactory
+        from accounts.views import _client_ip
+        rf = RequestFactory()
+        # el visitante intenta falsificar su IP; el ALB agrega la real y Nginx la del ALB
+        r = rf.get("/", HTTP_X_FORWARDED_FOR="1.1.1.1, 200.85.10.4, 10.20.1.15")
+        self.assertEqual(_client_ip(r), "200.85.10.4")
