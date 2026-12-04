@@ -12,14 +12,17 @@ export default {
       return new Response("Metodo no permitido", { status: 405 });
     }
     // La query string se ignora: nadie puede saltarse la caché con ?algo=123
+    // El AWS WAF bloquea peticiones sin User-Agent (regla NoUserAgent_HEADER), por eso el Worker se identifica
     const o = await fetch(ORIGIN + url.pathname, {
       method: request.method,
-      cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 2592000, "404": 60, "500-599": 0 } },
+      headers: { "User-Agent": "HuellaVerde-CDN/1.0 (Cloudflare Worker)" },
+      cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 2592000, "400-403": 0, "404": 60, "405-599": 0 } },
     });
     const res = new Response(o.body, o);
     if (o.ok) res.headers.set("Cache-Control", "public, max-age=31536000, immutable");
     res.headers.set("Access-Control-Allow-Origin", "*");
     res.headers.set("X-CDN-Cache", o.headers.get("cf-cache-status") || "NONE");
+    res.headers.set("Access-Control-Expose-Headers", "X-CDN-Cache");
     return res;
   },
 };
