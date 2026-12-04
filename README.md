@@ -13,15 +13,16 @@ La asistencia se registra con un **QR rotativo + geolocalización**, la ONG vali
 ```
 Usuario ──HTTPS──► Route 53 ──► AWS WAF ──► ALB (2 zonas, certificado ACM)
    │                                           │
-   │ css/js/img                                ▼
-   └──────► CDN jsDelivr (GitHub @commit)   Auto Scaling Group (EC2 t3.micro, 2–4) ──► S3 privado (URLs firmadas)
+   │ /static/ (css, js, img)                   ▼
+   └──────► Cloudflare Worker (CDN) ─────► Auto Scaling Group (EC2 t3.micro, 2–4) ──► S3 privado (URLs firmadas)
                                             Nginx + Gunicorn + Django
                                                    │                    │
                                       RDS PostgreSQL Multi-AZ   ElastiCache Redis
 ```
 
 > AWS Academy Learner Lab no permite crear distribuciones de CloudFront (`cloudfront:CreateDistribution` denegado),
-> por eso el WAF va en el balanceador (WAF regional) y la CDN de estáticos es jsDelivr.
+> por eso el WAF va en el balanceador (WAF regional) y la CDN de estáticos es un Cloudflare Worker
+> (`cloudflare/huellaverde-cdn.js`), igual que en la práctica de CDN del curso.
 
 | Requisito | Implementación |
 |---|---|
@@ -36,7 +37,7 @@ Usuario ──HTTPS──► Route 53 ──► AWS WAF ──► ALB (2 zonas, 
 | WAF | AWS WAF regional asociado al ALB, con reglas administradas (SQLi, XSS/Common, entradas maliciosas, reputación IP) y límite por IP |
 | MFA | TOTP obligatorio para ONG, coordinadores y administradores |
 | Caché | Redis (listado de actividades, panel de impacto, sesiones, geocodificación, clima) |
-| CDN | jsDelivr (CDN global) para CSS, JS e imágenes, versionado por commit; Leaflet y Chart.js también por CDN |
+| CDN | Cloudflare Worker `huellaverde-cdn` cachea `/static/` en el borde (encabezado `X-CDN-Cache`); Leaflet y Chart.js por CDN pública |
 
 ## Estructura
 
