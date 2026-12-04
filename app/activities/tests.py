@@ -187,3 +187,22 @@ class InfraTests(TestCase):
         # el visitante intenta falsificar su IP; el ALB agrega la real y Nginx la del ALB
         r = rf.get("/", HTTP_X_FORWARDED_FOR="1.1.1.1, 200.85.10.4, 10.20.1.15")
         self.assertEqual(_client_ip(r), "200.85.10.4")
+
+
+class InstitucionesTests(TestCase):
+    def test_registro_lista_instituciones_de_el_salvador(self):
+        r = self.client.get(reverse("accounts:signup"))
+        html = r.content.decode()
+        for nombre in ("Universidad de El Salvador (UES)", "Universidad Centroamericana José Simeón Cañas (UCA)",
+                       "Universidad Don Bosco (UDB)", "Instituto Tecnológico de Usulután (ITU)"):
+            self.assertIn(nombre, html)
+        self.assertGreaterEqual(Organization.objects.filter(kind="UNIVERSITY", verified=True).count(), 41)
+
+    def test_coordinador_no_puede_reclamar_universidad_existente(self):
+        from accounts.forms import OrganizationSignupForm
+        f = OrganizationSignupForm(data={"org_name": "Universidad Don Bosco", "org_kind": "UNIVERSITY",
+                                         "org_description": "x", "first_name": "A", "last_name": "B",
+                                         "username": "falso", "email": "f@x.sv",
+                                         "password1": "Clave-Segura-123", "password2": "Clave-Segura-123"})
+        self.assertFalse(f.is_valid())
+        self.assertIn("org_name", f.errors)
