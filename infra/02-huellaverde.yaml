@@ -264,7 +264,7 @@ Resources:
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      BucketName: !Sub "huellaverde-media-${AWS::AccountId}"
+      BucketName: !Sub "huellaverde-archivos-${AWS::AccountId}"
       VersioningConfiguration: { Status: Enabled }
       BucketEncryption:
         ServerSideEncryptionConfiguration:
