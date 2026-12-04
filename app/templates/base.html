@@ -18,7 +18,7 @@
       <a href="{% url 'activities:list' %}">Actividades</a>
       <a href="{% url 'activities:impact' %}">Impacto</a>
       <a href="{% url 'activities:verify' %}">Verificar certificado</a>
-      <a href="/api/v1/docs/">API</a>
+      {% if user.is_authenticated and user.is_platform_admin %}<a href="/api/v1/docs/">API</a>{% endif %}
       {% if user.is_authenticated %}
         <a class="btn btn-sm" href="{% url 'activities:dashboard' %}">Mi panel</a>
         <a href="{% url 'accounts:profile' %}" title="Mi perfil">👤 {{ user.first_name|default:user.username }}</a>
