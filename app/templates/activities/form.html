@@ -34,7 +34,7 @@
         <div>{{ form.hours.label_tag }}{{ form.hours }}{{ form.hours.errors }}</div>
       </div>
       {{ form.what_to_bring.label_tag }}{{ form.what_to_bring }}
-      {{ form.photo.label_tag }}{{ form.photo }}<span class="help">Se guarda en Amazon S3 y se sirve por CloudFront.</span>
+      {{ form.photo.label_tag }}{{ form.photo }}<span class="help">Se guarda en Amazon S3 (privado) y se entrega con enlaces firmados.</span>
       <div class="actions mt"><button class="btn">Guardar y publicar</button><a href="{% url 'activities:ngo_panel' %}">Cancelar</a></div>
     </form>
   </div>
