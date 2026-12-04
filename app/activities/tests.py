@@ -47,8 +47,23 @@ class FlowTests(TestCase):
         for name in ["activities:home", "activities:list", "activities:impact", "activities:verify", "accounts:login", "accounts:signup"]:
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
         self.assertEqual(self.client.get(self.activity.get_absolute_url()).status_code, 200)
+        # la documentación de la API no es pública
+        self.assertNotContains(self.client.get(reverse("activities:home")), "/api/v1/docs/")
+        r = self.client.get("/api/v1/docs/")
+        self.assertEqual(r.status_code, 302)
+        self.assertIn(reverse("accounts:login"), r["Location"])
+        self.assertEqual(self.client.get("/api/v1/schema/").status_code, 302)
+
+    def test_api_docs_solo_administrador(self):
+        self._mfa_login(self.ngo_user)
+        self.assertEqual(self.client.get("/api/v1/docs/").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/schema/").status_code, 404)
+        self.client.logout()
+        admin = User.objects.create_user("adm", "adm@x.sv", PWD, role="ADMIN")
+        self._mfa_login(admin)
         self.assertEqual(self.client.get("/api/v1/docs/").status_code, 200)
         self.assertEqual(self.client.get("/api/v1/schema/").status_code, 200)
+        self.assertContains(self.client.get(reverse("activities:home")), "/api/v1/docs/")
 
     def test_health_ignores_host(self):
         r = self.client.get("/api/v1/health/", HTTP_HOST="10.0.1.25")
