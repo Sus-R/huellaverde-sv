@@ -11,8 +11,12 @@ class HealthCheckMiddleware:
     """Responde el chequeo de salud del ALB antes de validar el Host.
 
     El balanceador llama a cada instancia por su IP privada, que no está en
-    ALLOWED_HOSTS. Revisa también la base de datos: si una instancia no puede
-    hablar con RDS, el ALB deja de enviarle tráfico.
+    ALLOWED_HOSTS. Responde 200 mientras el proceso esté vivo, aunque la base
+    de datos no conteste: RDS es compartida por todas las instancias, así que
+    si su falla volviera "enferma" a cada instancia, el ALB las sacaría a todas
+    y el Auto Scaling Group las terminaría, convirtiendo una conmutación de
+    RDS de 1 minuto en una caída de varios minutos. El estado de la base se
+    informa en el cuerpo ("degraded") para monitoreo.
     """
 
     def __init__(self, get_response):
@@ -32,7 +36,7 @@ class HealthCheckMiddleware:
                 "instance": settings.INSTANCE_ID,
                 "az": settings.INSTANCE_AZ,
             }
-            resp = JsonResponse(data, status=200 if db_ok else 503)
+            resp = JsonResponse(data, status=200)
             resp["Cache-Control"] = "no-store"
             return resp
         return self.get_response(request)

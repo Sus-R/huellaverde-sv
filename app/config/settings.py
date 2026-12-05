@@ -89,7 +89,7 @@ if env("DB_HOST"):
             "PASSWORD": env("DB_PASSWORD", ""),
             "CONN_MAX_AGE": 60,
             "CONN_HEALTH_CHECKS": True,
-            "OPTIONS": {"sslmode": env("DB_SSLMODE", "require")},
+            "OPTIONS": {"sslmode": env("DB_SSLMODE", "require"), "connect_timeout": 3},
         }
     }
 else:
@@ -101,7 +101,13 @@ if env("REDIS_URL"):
         "default": {
             "BACKEND": "django_redis.cache.RedisCache",
             "LOCATION": env("REDIS_URL"),
-            "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient", "IGNORE_EXCEPTIONS": True},
+            "OPTIONS": {
+                "CLIENT_CLASS": "django_redis.client.DefaultClient",
+                "IGNORE_EXCEPTIONS": True,
+                # sin tiempo límite, una petición quedaría colgada si Redis no responde
+                "SOCKET_CONNECT_TIMEOUT": 1,
+                "SOCKET_TIMEOUT": 1,
+            },
             "KEY_PREFIX": "hv",
             "TIMEOUT": 300,
         }
