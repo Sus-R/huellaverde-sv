@@ -70,6 +70,16 @@ class FlowTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.json()["database"])
 
+    def test_health_stays_up_when_database_fails(self):
+        # RDS es compartida: si falla, el ALB no debe sacar a todas las instancias
+        from unittest import mock
+        with mock.patch("config.middleware.connection") as conn:
+            conn.cursor.side_effect = Exception("RDS caida")
+            r = self.client.get("/api/v1/health/", HTTP_HOST="10.0.1.25")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["status"], "degraded")
+        self.assertFalse(r.json()["database"])
+
     # ---------- MFA
     def test_ngo_without_mfa_is_forced_to_setup(self):
         self.client.post(reverse("accounts:login"), {"username": "ong", "password": PWD})
